@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberObrona - Gra o Dezinformacji i Cyberbezpieczeństwie</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #f5f7fa;
+            --bg-secondary: #ffffff;
+            --text-primary: #2c3e50;
+            --text-secondary: #5a6c7d;
+            --accent: #3498db;
+            --accent-hover: #2980b9;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --border: #dfe6e9;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --text-primary: #e4e6eb;
+            --text-secondary: #b0b3b8;
+            --accent: #4a9eff;
+            --accent-hover: #3a8eef;
+            --success: #4ade80;
+            --danger: #f87171;
+            --warning: #fbbf24;
+            --border: #2d3748;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background 0.3s, color 0.3s;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            width: 100%;
+        }
+
+        header {
+            background: var(--bg-secondary);
+            padding: 20px;
+            box-shadow: 0 2px 10px var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .icon-btn {
+            padding: 10px;
+            width: 40px;
+            height: 40px;
+            justify-content: center;
+        }
+
+        main {
+            flex: 1;
+            padding: 30px 0;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .welcome-screen h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: var(--accent);
+        }
+
+        .welcome-screen p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .category-card {
+            background: var(--bg-secondary);
+            padding: 30px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid var(--border);
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px var(--shadow);
+            border-color: var(--accent);
+        }
+
+        .category-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .category-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+
+        .category-card p {
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .game-screen {
+            background: var(--bg-secondary);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px var(--shadow);
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .score-display {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--success));
+            transition: width 0.5s;
+        }
+
+        .question-card {
+            margin-bottom: 30px;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+
+        .answer-options {
+            display: grid;
+            gap: 15px;
+        }
+
+        .answer-btn {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            padding: 20px;
+            text-align: left;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            border-color: var(--accent);
+            background: var(--bg-secondary);
+        }
+
+        .answer-btn.correct {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .answer-btn.incorrect {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        .answer-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .explanation {
+            background: var(--bg-primary);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid var(--accent);
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: slideIn 0.5s;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .explanation h4 {
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .explanation p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .next-btn {
+            margin-top: 20px;
+            width: 100%;
+            display: none;
+        }
+
+        .next-btn.show {
+            display: block;
+        }
+
+        .result-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .result-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+        }
+
+        .result-score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+
+        .result-message {
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        footer {
+            background: var(--bg-secondary);
+            padding: 20px;
+            text-align: center;
+            margin-top: auto;
+        }
+
+        .author-info {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .author-info a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .author-info a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.4rem;
+            }
+
+            .welcome-screen h2 {
+                font-size: 1.8rem;
+            }
+
+            .question-text {
+                font-size: 1.1rem;
+            }
+
+            .answer-btn {
+                padding: 15px;
+                font-size: 1rem;
+            }
+
+            .category-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid var(--border);
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <h1>🛡️ CyberObrona</h1>
+                <div class="controls">
+                    <button id="themeToggle" class="icon-btn" title="Zmień motyw">
+                        <span id="themeIcon">🌙</span>
+                    </button>
+                    <button id="audioToggle" class="icon-btn" title="Włącz/Wyłącz dźwięk">
+                        <span id="audioIcon">🔊</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <!-- Ekran powitalny -->
+            <div id="welcomeScreen" class="screen active">
+                <div class="welcome-screen">
+                    <h2>Witaj w CyberObronie!</h2>
+                    <p>Naucz się rozpoznawać dezinformację, chroń swoje dane i zrozum zagrożenia cyfrowe. Gra edukacyjna dla każdego wieku.</p>
+                    
+                    <div class="category-grid">
+                        <div class="category-card" data-category="dezinformacja">
+                            <div class="category-icon">📰</div>
+                            <h3>Dezinformacja</h3>
+                            <p>Rozpoznawaj fake newsy, manipulacje i techniki dezinformacyjne</p>
+                        </div>
+                        <div class="category-card" data-category="cyberbezpieczenstwo">
+                            <div class="category-icon">🔒</div>
+                            <h3>Cyberbezpieczeństwo</h3>
+                            <p>Chroń swoje dane, hasła i urządzenia przed atakami</p>
+                        </div>
+                        <div class="category-card" data-category="ai">
+                            <div class="category-icon">🤖</div>
+                            <h3>Sztuczna Inteligencja</h3>
+                            <p>Zrozum możliwości i zagrożenia związane z AI</p>
+                        </div>
+                    </div>
+
+                    <button id="startGame" style="font-size: 1.2rem; padding: 15px 40px;">
+                        🎮 Rozpocznij Grę
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ekran gry -->
+            <div id="gameScreen" class="screen">
+                <div class="game-screen">
+                    <div class="game-header">
+                        <div class="score-display">
+                            Wynik: <span id="score">0</span> / <span id="total">0</span>
+                        </div>
+                        <div>
+                            Pytanie <span id="currentQ">1</span> z <span id="maxQ">10</span>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-text" id="questionText"></div>
+                        <div class="answer-options" id="answerOptions"></div>
+                    </div>
+
+                    <div class="explanation" id="explanation">
+                        <h4>💡 Wyjaśnienie:</h4>
+                        <p id="explanationText"></p>
+                    </div>
+
+                    <button class="next-btn" id="nextBtn">Następne pytanie →</button>
+                </div>
+            </div>
+
+            <!-- Ekran wyników -->
+            <div id="resultScreen" class="screen">
+                <div class="result-screen">
+                    <div class="result-icon" id="resultIcon">🏆</div>
+                    <h2 id="resultTitle">Gratulacje!</h2>
+                    <div class="result-score">
+                        <span id="finalScore">0</span> / <span id="finalTotal">0</span>
+                    </div>
+                    <div class="result-message" id="resultMessage"></div>
+                    <button id="playAgain" style="font-size: 1.2rem; padding: 15px 40px;">
+                        🔄 Zagraj Ponownie
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="author-info">
+                <p><strong>Autor:</strong> Damian Kita</p>
+                <p><a href="https://linktr.ee/kitadamian" target="_blank">linktr.ee/kitadamian</a></p>
+                <p style="margin-top: 10px; font-size: 0.9rem;">Gra edukacyjna o dezinformacji, cyberbezpieczeństwie i AI</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Dane edukacyjne - pytania i odpowiedzi
+        const questions = {
+            dezinformacja: [
+                {
+                    question: "Który z tych objawów może wskazywać na fake news?",
+                    answers: [
+                        "Artykuł powołuje się na anonimowe źródła bez dowodów",
+                        "Artykuł ma datę publikacji",
+                        "Artykuł cytuję ekspertów z nazwiska",
+                        "Artykuł jest opublikowany na znanej stronie"
+                    ],
+                    correct: 0,
+                    explanation: "Fake newsy często powołują się na anonimowe źródła, nie podają konkretnych dowodów i unikają weryfikowalnych informacji. Zawsze sprawdzaj źródło informacji i szukaj potwierdzenia w innych wiarygodnych mediach."
+                },
+                {
+                    question: "Co to jest 'echo chamber' (bańka informacyjna)?",
+                    answers: [
+                        "Rodzaj głośnika komputerowego",
+                        "Sytuacja, gdy widzisz tylko informacje zgodne z Twoimi poglądami",
+                        "Aplikacja do czatu",
+                        "Typ zabezpieczenia antywirusowego"
+                    ],
+                    correct: 1,
+                    explanation: "Bańka informacyjna to sytuacja, w której algorytmy mediów społecznościowych pokazują Ci głównie treści zgodne z Twoimi dotychczasowymi poglądami. To ogranicza perspektywę i może prowadzić do radykalizacji."
+                },
+                {
+                    question: "Jak zweryfikować informację przed jej udostępnieniem?",
+                    answers: [
+                        "Udostępnić od razu, jeśli jest interesująca",
+                        "Sprawdzić w co najmniej 2-3 wiarygodnych źródłach",
+                        "Zapytać znajomych na Facebooku",
+                        "Udostępnić i dodać komentarz 'chyba prawda'"
+                    ],
+                    correct: 1,
+                    explanation: "Zasada weryfikacji w wielu źródłach to podstawa fact-checkingu. Sprawdź informację w renomowanych mediach, na stronach fact-checkingowych (np. Demagog, Snopes) i oficjalnych źródłach."
+                },
+                {
+                    question: "Co to jest deepfake?",
+                    answers: [
+                        "Głębokie fałszywe informacje w książkach",
+                        "Fałszywe wideo lub audio stworzone przy użyciu AI",
+                        "Typ wirusa komputerowego",
+                        "Błąd w tłumaczeniu automatycznym"
+                    ],
+                    correct: 1,
+                    explanation: "Deepfake to technika wykorzystująca sztuczną inteligencję do tworzenia bardzo realistycznych fałszywych nagrań wideo lub audio. Mogą przedstawiać osoby, które nigdy nie powiedziały pokazanych rzeczy."
+                },
+                {
+                    question: "Która technika NIE jest typowa dla dezinformacji?",
+                    answers: [
+                        "Emocjonalny język wywołujący strach lub gniew",
+                        "Podawanie konkretnych źródeł i danych do weryfikacji",
+                        "Sensacyjne nagłówki niepasujące do treści",
+                        "Manipulacyjne zdjęcia bez kontekstu"
+                    ],
+                    correct: 1,
+                    explanation: "Prawdziwe informacje podają konkretne, weryfikowalne źródła. Dezinformacja unika konkretnych danych, bo te można sprawdzić. Zamiast tego używa emocji, sensacji i manipulacji."
+                }
+            ],
+            cyberbezpieczenstwo: [
+                {
+                    question: "Jakie hasło jest najbezpieczniejsze?",
+                    answers: [
+                        "haslo123",
+                        "JanKowalski2024",
+                        "Kx#9mP$2qL!nR5",
+                        "qwerty"
+                    ],
+                    correct: 2,
+                    explanation: "Bezpieczne hasło powinno mieć co najmniej 12 znaków, zawierać wielkie i małe litery, cyfry oraz znaki specjalne. Nie powinno zawierać danych osobowych ani popularnych słów."
+                },
+                {
+                    question: "Co to jest phishing?",
+                    answers: [
+                        "Łowienie ryb w internecie",
+                        "Próba wyłudzenia danych poprzez fałszywe wiadomości",
+                        "Typ zabezpieczenia sieciowego",
+                        "Aplikacja do wideokonferencji"
+                    ],
+                    correct: 1,
+                    explanation: "Phishing to technika oszustwa, w której przestępcy wysyłają fałszywe wiadomości (email, SMS) podszywając się pod zaufane instytucje, aby wyłudzić dane logowania, numery kart czy inne informacje."
+                },
+                {
+                    question: "Kiedy powinieneś używać uwierzytelniania dwuskładnikowego (2FA)?",
+                    answers: [
+                        "Tylko w banku",
+                        "Nigdy, to zbyt skomplikowane",
+                        "Zawsze, gdy to możliwe",
+                        "Tylko na komputerze"
+                    ],
+                    correct: 2,
+                    explanation: "2FA dodaje dodatkową warstwę zabezpieczeń. Nawet jeśli ktoś pozna Twoje hasło, nie zaloguje się bez drugiego składnika (np. kodu SMS, aplikacji autoryzacyjnej). Używaj go wszędzie, gdzie to możliwe."
+                },
+                {
+                    question: "Co zrobić po otrzymaniu podejrzanej wiadomości email?",
+                    answers: [
+                        "Otworzyć załącznik, żeby sprawdzić co to",
+                        "Kliknąć w link, żeby zobaczyć gdzie prowadzi",
+                        "Usunąć wiadomość lub zgłosić jako spam",
+                        "Odpowiedzieć i zapytać nadawcę o szczegóły"
+                    ],
+                    correct: 2,
+                    explanation: "Podejrzane wiadomości należy usunąć lub zgłosić jako spam. Nigdy nie otwieraj załączników ani nie klikaj w linki z nieznanych źródeł. Jeśli wiadomość wydaje się od znajomego, zweryfikuj to innym kanałem komunikacji."
+                },
+                {
+                    question: "Jak często należy aktualizować oprogramowanie?",
+                    answers: [
+                        "Tylko gdy komputer działa wolno",
+                        "Nigdy, stare wersje są lepsze",
+                        "Jak tylko pojawi się aktualizacja",
+                        "Raz w roku"
+                    ],
+                    correct: 2,
+                    explanation: "Aktualizacje zawierają poprawki bezpieczeństwa. Odkładanie ich naraża Twoje urządzenie na ataki wykorzystujące znane luki. Ustaw automatyczne aktualizacje, aby zawsze mieć najnowszą wersję."
+                }
+            ],
+            ai: [
+                {
+                    question: "Co oznacza skrót AI?",
+                    answers: [
+                        "Automatic Internet",
+                        "Artificial Intelligence (Sztuczna Inteligencja)",
+                        "Advanced Information",
+                        "Applied Integration"
+                    ],
+                    correct: 1,
+                    explanation: "AI (Artificial Intelligence) to Sztuczna Inteligencja - systemy komputerowe zaprojektowane do wykonywania zadań wymagających ludzkiej inteligencji, takich jak rozpoznawanie obrazów, rozumienie języka czy podejmowanie decyzji."
+                },
+                {
+                    question: "Jakie jest główne zagrożenie związane z deepfake AI?",
+                    answers: [
+                        "Komputery działają wolniej",
+                        "Możliwość tworzenia fałszywych nagrań wideo i audio",
+                        "Internet staje się droższy",
+                        "Baterie w telefonach szybciej się wyczerpują"
+                    ],
+                    correct: 1,
+                    explanation: "Deepfake AI pozwala tworzyć bardzo realistyczne fałszywe nagrania. Może to być wykorzystane do dezinformacji, oszustw finansowych, szantażu czy manipulacji politycznej. Zawsze weryfikuj nietypowe nagrania."
+                },
+                {
+                    question: "Czy AI może być używana do dobrych celów?",
+                    answers: [
+                        "Nie, AI jest zawsze niebezpieczna",
+                        "Tak, np. w medycynie, edukacji, ochronie środowiska",
+                        "Tylko w grach komputerowych",
+                        "Tak, ale tylko przez naukowców"
+                    ],
+                    correct: 1,
+                    explanation: "AI ma ogromny potencjał pozytywny: pomaga w diagnozowaniu chorób, personalizacji edukacji, analizie zmian klimatycznych, tłumaczeniu języków i wielu innych dziedzinach. Kluczowe jest odpowiedzialne wykorzystanie."
+                },
+                {
+                    question: "Jak rozpoznać tekst napisany przez AI?",
+                    answers: [
+                        "To zawsze jest widoczne",
+                        "Tekst AI jest zawsze krótszy",
+                        "Może być zbyt idealny, bez błędów, ale czasem brakuje mu kontekstu",
+                        "AI nie potrafi pisać po polsku"
+                    ],
+                    correct: 2,
+                    explanation: "Teksty AI mogą być bardzo poprawne gramatycznie, ale czasem brakuje im ludzkiego kontekstu, osobistych doświadczeń czy specyficznych detali. Coraz trudniej je rozróżnić, dlatego weryfikuj ważne informacje."
+                },
+                {
+                    question: "Co to jest 'halucynacja' w kontekście AI?",
+                    answers: [
+                        "Kiedy AI widzi obrazy",
+                        "Kiedy AI generuje fałszywe informacje z przekonującą pewnością",
+                        "Kiedy AI śni",
+                        "Kiedy AI działa wolniej"
+                    ],
+                    correct: 1,
+                    explanation: "Halucynacja AI to sytuacja, gdy model generuje fałszywe informacje, ale przedstawia je jako pewne fakty. To dlatego ważne jest weryfikowanie informacji od AI w wiarygodnych źródłach."
+                }
+            ]
+        };
+
+        // Stan gry
+        let gameState = {
+            currentCategory: null,
+            currentQuestion: 0,
+            score: 0,
+            questions: [],
+            audioEnabled: true,
+            theme: 'light'
+        };
+
+        // Audio context
+        let audioContext = null;
+        let backgroundMusic = null;
+
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playTone(frequency, duration, type = 'sine') {
+            if (!gameState.audioEnabled || !audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = type;
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        function playCorrectSound() {
+            playTone(523.25, 0.1); // C5
+            setTimeout(() => playTone(659.25, 0.1), 100); // E5
+            setTimeout(() => playTone(783.99, 0.2), 200); // G5
+        }
+
+        function playIncorrectSound() {
+            playTone(220, 0.15, 'sawtooth'); // A3
+            setTimeout(() => playTone(196, 0.2, 'sawtooth'), 150); // G3
+        }
+
+        function playClickSound() {
+            playTone(440, 0.05);
+        }
+
+        function startBackgroundMusic() {
+            if (!gameState.audioEnabled || !audioContext) return;
+            
+            // Prosta melodia w tle
+            const notes = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25];
+            let noteIndex = 0;
+            
+            function playNextNote() {
+                if (!gameState.audioEnabled) return;
+                
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = notes[noteIndex];
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.05, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+                
+                noteIndex = (noteIndex + 1) % notes.length;
+                
+                if (gameState.audioEnabled) {
+                    setTimeout(playNextNote, 600);
+                }
+            }
+            
+            playNextNote();
+        }
+
+        // Przełączanie motywów
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            gameState.theme = gameState.theme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', gameState.theme);
+            document.getElementById('themeIcon').textContent = gameState.theme === 'light' ? '🌙' : '☀️';
+            playClickSound();
+        });
+
+        // Przełączanie dźwięku
+        document.getElementById('audioToggle').addEventListener('click', () => {
+            gameState.audioEnabled = !gameState.audioEnabled;
+            document.getElementById('audioIcon').textContent = gameState.audioEnabled ? '🔊' : '🔇';
+            if (gameState.audioEnabled) {
+                initAudio();
+                startBackgroundMusic();
+            }
+        });
+
+        // Wybór kategorii
+        document.querySelectorAll('.category-card').forEach(card => {
+            card.addEventListener('click', () => {
+                initAudio();
+                playClickSound();
+                gameState.currentCategory = card.dataset.category;
+                startGame();
+            });
+        });
+
+        // Start gry
+        document.getElementById('startGame').addEventListener('click', () => {
+            initAudio();
+            playClickSound();
+            if (!gameState.currentCategory) {
+                gameState.currentCategory = 'dezinformacja';
+            }
+            startGame();
+        });
+
+        function startGame() {
+            gameState.currentQuestion = 0;
+            gameState.score = 0;
+            gameState.questions = [...questions[gameState.currentCategory]].sort(() => Math.random() - 0.5);
+            
+            document.getElementById('welcomeScreen').classList.remove('active');
+            document.getElementById('gameScreen').classList.add('active');
+            document.getElementById('maxQ').textContent = gameState.questions.length;
+            
+            updateScore();
+            showQuestion();
+            
+            if (gameState.audioEnabled) {
+                startBackgroundMusic();
+            }
+        }
+
+        function showQuestion() {
+            const q = gameState.questions[gameState.currentQuestion];
+            document.getElementById('questionText').textContent = q.question;
+            document.getElementById('currentQ').textContent = gameState.currentQuestion + 1;
+            
+            const optionsDiv = document.getElementById('answerOptions');
+            optionsDiv.innerHTML = '';
+            
+            q.answers.forEach((answer, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer;
+                btn.addEventListener('click', () => selectAnswer(index));
+                optionsDiv.appendChild(btn);
+            });
+            
+            document.getElementById('explanation').classList.remove('show');
+            document.getElementById('nextBtn').classList.remove('show');
+            
+            updateProgress();
+        }
+
+        function selectAnswer(index) {
+            const q = gameState.questions[gameState.currentQuestion];
+            const buttons = document.querySelectorAll('.answer-btn');
+            
+            buttons.forEach(btn => btn.disabled = true);
+            
+            if (index === q.correct) {
+                buttons[index].classList.add('correct');
+                gameState.score++;
+                playCorrectSound();
+            } else {
+                buttons[index].classList.add('incorrect');
+                buttons[q.correct].classList.add('correct');
+                playIncorrectSound();
+            }
+            
+            document.getElementById('explanationText').textContent = q.explanation;
+            document.getElementById('explanation').classList.add('show');
+            document.getElementById('nextBtn').classList.add('show');
+            
+            updateScore();
+        }
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            playClickSound();
+            gameState.currentQuestion++;
+            
+            if (gameState.currentQuestion >= gameState.questions.length) {
+                showResults();
+            } else {
+                showQuestion();
+            }
+        });
+
+        function updateScore() {
+            document.getElementById('score').textContent = gameState.score;
+            document.getElementById('total').textContent = gameState.currentQuestion + 1;
+        }
+
+        function updateProgress() {
+            const progress = ((gameState.currentQuestion + 1) / gameState.questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function showResults() {
+            document.getElementById('gameScreen').classList.remove('active');
+            document.getElementById('resultScreen').classList.add('active');
+            
+            const percentage = (gameState.score / gameState.questions.length) * 100;
+            document.getElementById('finalScore').textContent = gameState.score;
+            document.getElementById('finalTotal').textContent = gameState.questions.length;
+            
+            let icon, title, message;
+            
+            if (percentage === 100) {
+                icon = '🏆';
+                title = 'Perfekcyjnie!';
+                message = 'Jesteś ekspertem! Świetnie radzisz sobie z rozpoznawaniem zagrożeń cyfrowych.';
+            } else if (percentage >= 70) {
+                icon = '🌟';
+                title = 'Bardzo dobrze!';
+                message = 'Masz solidną wiedzę o cyberbezpieczeństwie. Kontynuuj naukę!';
+            } else if (percentage >= 50) {
+                icon = '👍';
+                title = 'Dobry początek!';
+                message = 'Masz podstawową wiedzę, ale jest jeszcze miejsce na rozwój. Spróbuj ponownie!';
+            } else {
+                icon = '📚';
+                title = 'Warto się uczyć!';
+                message = 'Cyberbezpieczeństwo jest ważne. Przeczytaj wyjaśnienia i spróbuj ponownie.';
+            }
+            
+            document.getElementById('resultIcon').textContent = icon;
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('resultMessage').textContent = message;
+        }
+
+        document.getElementById('playAgain').addEventListener('click', () => {
+            playClickSound();
+            document.getElementById('resultScreen').classList.remove('active');
+            document.getElementById('welcomeScreen').classList.add('active');
+        });
+
+        // Inicjalizacja dźwięku przy pierwszej interakcji
+        document.addEventListener('click', () => {
+            initAudio();
+        }, { once: true });
+    </script>
+</body>
+</html>
